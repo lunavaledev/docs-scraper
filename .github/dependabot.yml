@@ -1,29 +1,25 @@
 version: 2
 updates:
-- package-ecosystem: "github-actions"
-  directory: "/"
-  schedule:
-    interval: "monthly"
-  labels:
-    - 'skip-changelog'
-    - 'dependencies'
-  rebase-strategy: disabled
-  groups:
-    actions-all:
-      patterns:
-        - "*"
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "quarterly"
+      time: "08:00"
+      timezone: Asia/Shanghai
+    groups:
+      github-actions:
+        patterns:
+          - "*"
 
-- package-ecosystem: pip
-  directory: "/"
-  schedule:
-    interval: "weekly"
-    time: "04:00"
-  open-pull-requests-limit: 15
-  labels:
-  - skip-changelog
-  - dependencies
-  rebase-strategy: disabled
-  groups:
-    pip-all:
-      patterns:
-        - "*"
+  - package-ecosystem: cargo
+    directory: "/"
+    schedule:
+      interval: "quarterly"
+      time: "08:00"
+      timezone: Asia/Shanghai
+    groups:
+      cargo-dependencies:
+        patterns:
+          - "*"
+        update-types:
+          - patch

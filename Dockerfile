@@ -1,21 +1,12 @@
-FROM python:3.14-slim
-
-ENV LC_ALL=C.UTF-8
-ENV LANG=C.UTF-8
-ENV PYTHONDONTWRITEBYTECODE=1
-ENV PYTHONUNBUFFERED=1
-ENV PIP_NO_CACHE_DIR=1
-
+# rust:alpine ships a musl toolchain by default
+FROM rust:1.96.1-alpine3.24 AS builder
+RUN apk add --no-cache musl-dev
+# RUN rustup target add x86_64-unknown-linux-musl
 WORKDIR /docs-scraper
-
-RUN : \
-  && apt-get update -y \
-  && apt-get install -y --no-install-recommends \
-  libnss3 \
-  chromium-driver \
-  && apt-get clean \
-  && rm -rf /var/lib/apt/lists/*
-
 COPY . .
-RUN pip install --upgrade pip \
-  && pip install --no-cache-dir .
+RUN cargo build --release --target x86_64-unknown-linux-musl
+
+# runtime stage: nothing but the binary
+FROM scratch
+COPY --from=builder /docs-scraper/target/x86_64-unknown-linux-musl/release/docs-scraper /docs-scraper
+ENTRYPOINT ["/docs-scraper"]
